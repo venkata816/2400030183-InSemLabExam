@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 400px;
+      margin: auto;
+      padding: 20px;
+    }
+    input, button {
+      padding: 8px;
+      margin-top: 10px;
+    }
+    .error {
+      color: red;
+      font-weight: bold;
+    }
+    #weatherResult {
+      margin-top: 16px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .example {
+      margin-top: 24px;
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px dashed #aaa;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Weather App (HTML + JavaScript)</h2>
+
+  <!-- User inputs city name -->
+  <form id="weatherForm">
+    <input type="text" id="cityInput" placeholder="Enter city name" style="width:70%;" />
+    <button type="submit">Get Weather</button>
+  </form>
+
+  <p id="error" class="error"></p>
+
+  <div id="weatherResult"></div>
+
+  <div class="example">
+    <strong>Example:</strong><br>
+    Enter <code>London</code>, <code>Mumbai</code>, or <code>New York</code> in the box above and click <b>Get Weather</b>.<br>
+    <br>
+    <strong>Sample Output:</strong>
+    <ul>
+      <li><b>Weather in London</b></li>
+      <li><strong>Temperature:</strong> 15 °C</li>
+      <li><strong>Humidity:</strong> 72%</li>
+      <li><strong>Condition:</strong> Clouds</li>
+    </ul>
+  </div>
+
+  <script>
+    const API_KEY = 'YOUR_OPENWEATHERMAP_API_KEY';  // Replace with actual API Key
+
+    document.getElementById('weatherForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const city = document.getElementById('cityInput').value.trim();
+      if (city) {
+        fetchWeather(city);
+      }
+    });
+
+    async function fetchWeather(cityName) {
+      const errorEl = document.getElementById('error');
+      const resultEl = document.getElementById('weatherResult');
+
+      errorEl.textContent = '';
+      resultEl.innerHTML = '';
+
+      try {
+        const response = await fetch(
+          `https://api.openweathermap.org/data/2.5/weather?q=${cityName}&appid=${API_KEY}&units=metric`
+        );
+
+        if (!response.ok) {
+          throw new Error('City not found');
+        }
+
+        const data = await response.json();
+
+        resultEl.innerHTML = `
+          <h3>Weather in ${data.name}</h3>
+          <p><strong>Temperature:</strong> ${data.main.temp} °C</p>
+          <p><strong>Humidity:</strong> ${data.main.humidity}%</p>
+          <p><strong>Condition:</strong> ${data.weather[0].main}</p>
+        `;
+      } catch (err) {
+        errorEl.textContent = err.message;
+      }
+    }
+  </script>
+
+</body>
+</html>
